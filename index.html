@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Meter Portal</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(135deg, #0f172a, #020617);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.card {
+  background: rgba(255,255,255,0.05);
+  padding: 25px;
+  border-radius: 15px;
+  width: 320px;
+  text-align: center;
+}
+
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: none;
+}
+
+input {
+  background: rgba(255,255,255,0.08);
+  color: white;
+}
+
+button {
+  background: #22c55e;
+  color: white;
+  font-weight: bold;
+}
+
+.balance {
+  font-size: 2em;
+  color: #22c55e;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="card" id="login">
+  <h2>⚡ Smart Meter</h2>
+  <input id="meter" placeholder="Enter Meter Number">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="card hidden" id="dashboard">
+  <h2>Dashboard</h2>
+  <p id="meterDisplay"></p>
+
+  <div class="balance" id="balance">0 Units</div>
+
+  <input id="amount" placeholder="Enter amount (KES)">
+  <button onclick="buy()">Buy Tokens</button>
+
+  <p id="message"></p>
+
+  <button onclick="use()">Use Power ⚡</button>
+</div>
+
+<script>
+// Fake database
+let users = {
+  "12345": { balance: 50 },
+  "67890": { balance: 30 }
+};
+
+let currentUser = null;
+
+// LOGIN
+function login() {
+  let meter = document.getElementById("meter").value;
+
+  if (!users[meter]) {
+    alert("Meter not found");
+    return;
+  }
+
+  currentUser = meter;
+
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  document.getElementById("meterDisplay").innerText =
+    "Meter: " + meter;
+
+  update();
+}
+
+// UPDATE BALANCE
+function update() {
+  document.getElementById("balance").innerText =
+    users[currentUser].balance.toFixed(2) + " Units";
+}
+
+// BUY TOKENS
+function buy() {
+  let amount = parseFloat(document.getElementById("amount").value);
+
+  if (!amount || amount <= 0) {
+    alert("Enter valid amount");
+    return;
+  }
+
+  let units = amount / 20;
+  users[currentUser].balance += units;
+
+  document.getElementById("message").innerText =
+    "Payment successful ✅ +" + units.toFixed(2) + " Units";
+
+  update();
+}
+
+// USE POWER
+function use() {
+  if (users[currentUser].balance > 0) {
+    users[currentUser].balance -= 2;
+    update();
+  } else {
+    alert("No units left ⚠️");
+  }
+}
+</script>
+
+</body>
+</html>
